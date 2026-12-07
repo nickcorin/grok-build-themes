@@ -4,23 +4,27 @@ The colors are flattened from the Grok Build app themes labeled Grok Build Light
 
 Ghostty and Neovim both use terminal.background. Light is #fcfcfc and dark is #141414. The desktop editor background is #ffffff in the light theme and #191919 in the dark theme.
 
-## Ghostty and cmux
+Install one target. Each command leaves the other two alone. Set `XDG_CONFIG_HOME` when the config directory is not `~/.config`.
+
+## Ghostty
 
 From a clone of this repo, run this command.
 
-	scripts/install
+	scripts/install ghostty
 
-The command links `ghostty/Grok Build Light` and `ghostty/Grok Build Dark` into `~/.config/ghostty/themes/`. It also links `colors/grok-build.lua` into `~/.config/nvim/colors/`. Set `XDG_CONFIG_HOME` when that config directory is not `~/.config`.
-
-Add this line to `~/.config/ghostty/config`.
+The command links `ghostty/Grok Build Light` and `ghostty/Grok Build Dark` into `~/.config/ghostty/themes/`. Add this line to `~/.config/ghostty/config`.
 
 	theme = light:Grok Build Light,dark:Grok Build Dark
 
-cmux uses that Ghostty theme for the pane color. To recolor the workspace chips, copy every key except `notificationBadgeColor` from `cmux/workspace-colors.json` into `workspaceColors.colors` in `~/.config/cmux/cmux.json`. Set `notificationBadgeColor` from that same value.
-
 ## Neovim
 
-`colors/grok-build.lua` sits at the root of this repo, so a plugin manager can load the colorscheme. With lazy.nvim, use the GitHub owner and repo name in place of the example below.
+From a clone of this repo, run this command when Neovim loads colorschemes from `~/.config/nvim/colors`.
+
+	scripts/install neovim
+
+The command links `colors/grok-build.lua` into that directory. Leave `background` at the value the terminal sets.
+
+A plugin manager can load the same file from the repo root. With lazy.nvim, use the GitHub owner and repo name in place of the example below.
 
 	{
 		"owner/grok-build-themes",
@@ -31,7 +35,13 @@ cmux uses that Ghostty theme for the pane color. To recolor the workspace chips,
 		end,
 	}
 
-Leave `background` at the value the terminal sets. `scripts/install` is the path for a config that loads `~/.config/nvim/colors` before plugins start.
+## cmux
+
+cmux uses the Ghostty theme for the pane color. This command updates the workspace chips in `~/.config/cmux/cmux.json`.
+
+	scripts/install cmux
+
+The command sets `workspaceColors.colors` and `notificationBadgeColor` from `cmux/workspace-colors.json`. It keeps every other key in that file. When the file is missing, it creates one with `schemaVersion` 1 and those color keys.
 
 ## Rebuild the theme files
 

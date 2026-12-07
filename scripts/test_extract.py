@@ -218,23 +218,74 @@ class ExtractTests(unittest.TestCase):
             self.assertEqual(cmux["notificationBadgeColor"], "#905300")
             self.assertFalse((out / "nvim").exists())
 
-    def test_install_links_config_files(self) -> None:
+    def install(self, root: Path, config: Path, *args: str) -> subprocess.CompletedProcess[str]:
+        env = os.environ.copy()
+        env["XDG_CONFIG_HOME"] = str(config)
+        return subprocess.run(
+            ["sh", str(root / "scripts" / "install"), *args],
+            cwd=root,
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+
+    def test_install_requires_one_target(self) -> None:
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as directory:
-            env = os.environ.copy()
-            env["XDG_CONFIG_HOME"] = directory
-            command = ["sh", str(root / "scripts" / "install")]
-            subprocess.run(command, check=True, env=env)
-            subprocess.run(command, check=True, env=env)
             config = Path(directory)
-            pairs = (
-                (config / "ghostty" / "themes" / "Grok Build Light", root / "ghostty" / "Grok Build Light"),
-                (config / "ghostty" / "themes" / "Grok Build Dark", root / "ghostty" / "Grok Build Dark"),
-                (config / "nvim" / "colors" / "grok-build.lua", root / "colors" / "grok-build.lua"),
-            )
-            for link, target in pairs:
-                self.assertTrue(link.is_symlink())
-                self.assertEqual(link.resolve(), target.resolve())
+            missing = self.install(root, config)
+            both = self.install(root, config, "ghostty", "neovim")
+            self.assertEqual(missing.returncode, 2)
+            self.assertEqual(both.returncode, 2)
+            self.assertEqual(list(config.rglob("*")), [])
+
+    def test_install_ghostty_links_only_ghostty(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory)
+            first = self.install(root, config, "ghostty")
+            second = self.install(root, config, "ghostty")
+            self.assertEqual(first.returncode, 0)
+            self.assertEqual(second.returncode, 0)
+            self.assertEqual((config / "ghostty" / "themes" / "Grok Build Light").resolve(), (root / "ghostty" / "Grok Build Light").resolve())
+            self.assertEqual((config / "ghostty" / "themes" / "Grok Build Dark").resolve(), (root / "ghostty" / "Grok Build Dark").resolve())
+            self.assertFalse((config / "nvim").exists())
+            self.assertFalse((config / "cmux").exists())
+
+    def test_install_neovim_links_only_neovim(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory)
+            result = self.install(root, config, "neovim")
+            self.assertEqual(result.returncode, 0)
+            self.assertEqual((config / "nvim" / "colors" / "grok-build.lua").resolve(), (root / "colors" / "grok-build.lua").resolve())
+            self.assertFalse((config / "ghostty").exists())
+            self.assertFalse((config / "cmux").exists())
+
+    def test_install_cmux_updates_colors_only(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory)
+            dest = config / "cmux" / "cmux.json"
+            dest.parent.mkdir()
+            dest.write_text(json.dumps({
+                "schemaVersion": 1,
+                "app": {"appearance": "system"},
+                "workspaceColors": {"colors": {"Red": "#000000", "Custom": "#111111"}},
+            }))
+            first = self.install(root, config, "cmux")
+            written = dest.read_bytes()
+            second = self.install(root, config, "cmux")
+            self.assertEqual(first.returncode, 0)
+            self.assertEqual(second.returncode, 0)
+            self.assertEqual(dest.read_bytes(), written)
+            loaded = json.loads(written)
+            self.assertEqual(loaded["app"], {"appearance": "system"})
+            self.assertEqual(loaded["workspaceColors"]["colors"]["Red"], "#ad1f2a")
+            self.assertEqual(loaded["workspaceColors"]["colors"]["Custom"], "#111111")
+            self.assertEqual(loaded["workspaceColors"]["notificationBadgeColor"], "#905300")
+            self.assertFalse((config / "ghostty").exists())
+            self.assertFalse((config / "nvim").exists())
 
     def test_missing_role_fails(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
