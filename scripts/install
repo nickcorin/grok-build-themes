@@ -1,0 +1,66 @@
+#!/bin/sh
+set -eu
+
+root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+config=${XDG_CONFIG_HOME:-"$HOME/.config"}
+target=${1:-}
+
+if [ "$#" -ne 1 ]; then
+    echo "Usage: scripts/install ghostty|neovim|cmux" >&2
+    exit 2
+fi
+
+install_link() {
+    source=$1
+    dest=$2
+    mkdir -p "$(dirname "$dest")"
+    ln -sfn "$source" "$dest"
+}
+
+case "$target" in
+ghostty)
+    install_link "$root/ghostty/Grok Build Light" "$config/ghostty/themes/Grok Build Light"
+    install_link "$root/ghostty/Grok Build Dark" "$config/ghostty/themes/Grok Build Dark"
+    ;;
+neovim)
+    install_link "$root/colors/grok-build.lua" "$config/nvim/colors/grok-build.lua"
+    ;;
+cmux)
+    python3 - "$root/cmux/workspace-colors.json" "$config/cmux/cmux.json" << 'PY'
+import json
+import os
+import pathlib
+import sys
+
+source = pathlib.Path(sys.argv[1])
+dest = pathlib.Path(sys.argv[2])
+payload = json.loads(source.read_text())
+badge = payload.pop("notificationBadgeColor")
+if dest.exists():
+    config = json.loads(dest.read_text())
+else:
+    config = {"schemaVersion": 1}
+if not isinstance(config, dict):
+    raise SystemExit("cmux.json must be a JSON object")
+workspace = config.get("workspaceColors")
+if not isinstance(workspace, dict):
+    workspace = {}
+    config["workspaceColors"] = workspace
+colors = workspace.get("colors")
+if not isinstance(colors, dict):
+    colors = {}
+    workspace["colors"] = colors
+colors.update(payload)
+workspace["notificationBadgeColor"] = badge
+text = json.dumps(config, indent=2) + "\n"
+dest.parent.mkdir(parents=True, exist_ok=True)
+temporary = dest.with_name(dest.name + ".tmp")
+temporary.write_text(text)
+os.replace(temporary, dest)
+PY
+    ;;
+*)
+    echo "Usage: scripts/install ghostty|neovim|cmux" >&2
+    exit 2
+    ;;
+esac
