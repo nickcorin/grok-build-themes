@@ -2,24 +2,36 @@
 
 The colors are flattened from the Grok Build app themes labeled Grok Build Light and Grok Build Dark.
 
-Neovim runs inside the terminal, so Ghostty and Neovim both use terminal.background. Light is #fcfcfc and dark is #141414. The desktop editor background is #ffffff in the light theme and #191919 in the dark theme.
+Ghostty and Neovim both use terminal.background. Light is #fcfcfc and dark is #141414. The desktop editor background is #ffffff in the light theme and #191919 in the dark theme.
 
-Install the themes with these steps.
+## Ghostty and cmux
 
-1. Copy or symlink `ghostty/*` into `~/.config/ghostty/themes/`.
-2. Add this line to `~/.config/ghostty/config`:
+From a clone of this repo, run this command.
+
+	scripts/install
+
+The command links `ghostty/Grok Build Light` and `ghostty/Grok Build Dark` into `~/.config/ghostty/themes/`. It also links `colors/grok-build.lua` into `~/.config/nvim/colors/`. Set `XDG_CONFIG_HOME` when that config directory is not `~/.config`.
+
+Add this line to `~/.config/ghostty/config`.
 
 	theme = light:Grok Build Light,dark:Grok Build Dark
 
-3. Copy or symlink `nvim/colors/grok-build.lua` into a `colors` directory on the Neovim runtime path, such as `~/.config/nvim/colors/`.
-4. Leave `background` at the value the terminal sets. Add this line to the Neovim config:
+cmux uses that Ghostty theme for the pane color. To recolor the workspace chips, copy every key except `notificationBadgeColor` from `cmux/workspace-colors.json` into `workspaceColors.colors` in `~/.config/cmux/cmux.json`. Set `notificationBadgeColor` from that same value.
 
-	vim.cmd.colorscheme("grok-build")
+## Neovim
 
-cmux follows the Ghostty theme for the pane color.
+`colors/grok-build.lua` sits at the root of this repo, so a plugin manager can load the colorscheme. With lazy.nvim, use the GitHub owner and repo name in place of the example below.
 
-5. Copy every key except `notificationBadgeColor` from `cmux/workspace-colors.json` into `workspaceColors.colors` in `~/.config/cmux/cmux.json`.
-6. Set `notificationBadgeColor` in `~/.config/cmux/cmux.json` to the `notificationBadgeColor` value from `cmux/workspace-colors.json`.
+	{
+		"owner/grok-build-themes",
+		lazy = false,
+		priority = 1000,
+		config = function()
+			vim.cmd.colorscheme("grok-build")
+		end,
+	}
+
+Leave `background` at the value the terminal sets. `scripts/install` is the path for a config that loads `~/.config/nvim/colors` before plugins start.
 
 ## Rebuild the theme files
 

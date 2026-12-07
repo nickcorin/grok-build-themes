@@ -670,7 +670,7 @@ def write_text(path: Path, text: str) -> None:
 def write_themes(light: Palette, dark: Palette, out: Path) -> None:
     write_text(out / "ghostty" / "Grok Build Light", ghostty_theme(light))
     write_text(out / "ghostty" / "Grok Build Dark", ghostty_theme(dark))
-    write_text(out / "nvim" / "colors" / "grok-build.lua", neovim_colors(light, dark))
+    write_text(out / "colors" / "grok-build.lua", neovim_colors(light, dark))
     write_text(out / "cmux" / "workspace-colors.json", cmux_colors(light))
 
 

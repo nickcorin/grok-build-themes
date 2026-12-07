@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
 import re
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -172,7 +174,7 @@ class ExtractTests(unittest.TestCase):
 
             ghost_light = (out / "ghostty" / "Grok Build Light").read_text(encoding="utf-8")
             ghost_dark = (out / "ghostty" / "Grok Build Dark").read_text(encoding="utf-8")
-            lua = (out / "nvim" / "colors" / "grok-build.lua").read_text(encoding="utf-8")
+            lua = (out / "colors" / "grok-build.lua").read_text(encoding="utf-8")
             cmux = json.loads((out / "cmux" / "workspace-colors.json").read_text(encoding="utf-8"))
 
             self.assertIn("background = #fcfcfc\n", ghost_light)
@@ -214,6 +216,25 @@ class ExtractTests(unittest.TestCase):
             self.assertEqual(cmux["Yellow"], "#905300")
             self.assertEqual(cmux["Bright Cyan"], "#008273")
             self.assertEqual(cmux["notificationBadgeColor"], "#905300")
+            self.assertFalse((out / "nvim").exists())
+
+    def test_install_links_config_files(self) -> None:
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as directory:
+            env = os.environ.copy()
+            env["XDG_CONFIG_HOME"] = directory
+            command = ["sh", str(root / "scripts" / "install")]
+            subprocess.run(command, check=True, env=env)
+            subprocess.run(command, check=True, env=env)
+            config = Path(directory)
+            pairs = (
+                (config / "ghostty" / "themes" / "Grok Build Light", root / "ghostty" / "Grok Build Light"),
+                (config / "ghostty" / "themes" / "Grok Build Dark", root / "ghostty" / "Grok Build Dark"),
+                (config / "nvim" / "colors" / "grok-build.lua", root / "colors" / "grok-build.lua"),
+            )
+            for link, target in pairs:
+                self.assertTrue(link.is_symlink())
+                self.assertEqual(link.resolve(), target.resolve())
 
     def test_missing_role_fails(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

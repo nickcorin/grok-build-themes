@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+
+root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+config=${XDG_CONFIG_HOME:-"$HOME/.config"}
+
+install_link() {
+    source=$1
+    dest=$2
+    mkdir -p "$(dirname "$dest")"
+    ln -sfn "$source" "$dest"
+}
+
+install_link "$root/ghostty/Grok Build Light" "$config/ghostty/themes/Grok Build Light"
+install_link "$root/ghostty/Grok Build Dark" "$config/ghostty/themes/Grok Build Dark"
+install_link "$root/colors/grok-build.lua" "$config/nvim/colors/grok-build.lua"
