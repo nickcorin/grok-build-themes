@@ -24,10 +24,10 @@ From a clone of this repo, run this command when Neovim loads colorschemes from 
 
 The command links `colors/grok-build.lua` into that directory. Leave `background` at the value the terminal sets.
 
-A plugin manager can load the same file from the repo root. With lazy.nvim, use the GitHub owner and repo name in place of the example below.
+A plugin manager can load the same file from the repo root. With lazy.nvim:
 
 	{
-		"owner/grok-build-themes",
+		"nickcorin/grok-build-themes",
 		lazy = false,
 		priority = 1000,
 		config = function()
