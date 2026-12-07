@@ -1,0 +1,15 @@
+{
+  "Red": "#ad1f2a",
+  "Green": "#00723e",
+  "Yellow": "#905300",
+  "Blue": "#085ab2",
+  "Magenta": "#881551",
+  "Cyan": "#007062",
+  "Bright Red": "#cd2834",
+  "Bright Green": "#00854a",
+  "Bright Yellow": "#aa6300",
+  "Bright Blue": "#0b6dd3",
+  "Bright Magenta": "#c62378",
+  "Bright Cyan": "#008273",
+  "notificationBadgeColor": "#905300"
+}
