@@ -1,6 +1,6 @@
 # Install the Grok Build themes
 
-The colors are flattened from the Grok Build app themes labeled Grok Build Light and Grok Build Dark.
+The colors come from Cursor Light and Cursor Dark by Ryo Lu at Anysphere. Grok Build ships those themes as Grok Build Light and Grok Build Dark. This repository converts them for Ghostty, Neovim, and cmux. It is not affiliated with Anysphere or xAI, and it does not license the colors.
 
 Ghostty and Neovim both use terminal.background. Light is #fcfcfc and dark is #141414. The desktop editor background is #ffffff in the light theme and #191919 in the dark theme.
 
